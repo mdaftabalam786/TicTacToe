@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe Game</title>
+
+<style>
+
+/* ===== Body ===== */
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(135deg,#ff9800,#e91e63);
+}
+
+/* ===== Container ===== */
+.container{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+/* ===== Grid ===== */
+.board{
+    display:grid;
+    grid-template-columns:repeat(3,90px);
+    gap:8px;
+    margin:20px 0;
+}
+
+.cell{
+    width:90px;
+    height:90px;
+    background:#f2f2f2;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:35px;
+    font-weight:bold;
+    cursor:pointer;
+    border-radius:8px;
+    transition:0.2s;
+}
+
+.cell:hover{
+    background:#ddd;
+}
+
+/* ===== Buttons ===== */
+button{
+    padding:8px 14px;
+    margin:5px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    color:white;
+}
+
+.reset{ background:#f44336; }
+.mode{ background:#2196F3; }
+
+#status{
+    font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🎮 Tic Tac Toe</h2>
+
+    <p id="status">Player X Turn</p>
+
+    <div class="board" id="board"></div>
+
+    <button class="reset" onclick="resetGame()">Reset</button>
+    <button class="mode" onclick="toggleMode()">Switch Mode</button>
+
+    <p id="modeText">Mode: Player vs Player</p>
+
+</div>
+
+
+<script>
+
+const board = document.getElementById("board");
+const statusText = document.getElementById("status");
+const modeText = document.getElementById("modeText");
+
+let cells = [];
+let currentPlayer = "X";
+let gameActive = true;
+let vsAI = false;
+
+
+/* ===== Create 9 cells ===== */
+for(let i=0;i<9;i++){
+    let cell = document.createElement("div");
+    cell.classList.add("cell");
+    cell.dataset.index = i;
+    cell.addEventListener("click", handleClick);
+    board.appendChild(cell);
+    cells.push(cell);
+}
+
+
+/* ===== Handle Click ===== */
+function handleClick(e){
+
+    let cell = e.target;
+
+    if(cell.textContent !== "" || !gameActive) return;
+
+    cell.textContent = currentPlayer;
+
+    if(checkWinner()){
+        statusText.innerText = "Player " + currentPlayer + " Wins!";
+        gameActive = false;
+        return;
+    }
+
+    if(isDraw()){
+        statusText.innerText = "Draw Game!";
+        gameActive = false;
+        return;
+    }
+
+    switchPlayer();
+
+    if(vsAI && currentPlayer === "O"){
+        setTimeout(aiMove, 400);
+    }
+}
+
+
+/* ===== Switch Player ===== */
+function switchPlayer(){
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    statusText.innerText = "Player " + currentPlayer + " Turn";
+}
+
+
+/* ===== Winner Check ===== */
+function checkWinner(){
+
+    const winPatterns = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    return winPatterns.some(pattern=>{
+        return pattern.every(index=>{
+            return cells[index].textContent === currentPlayer;
+        });
+    });
+}
+
+
+/* ===== Draw Check ===== */
+function isDraw(){
+    return cells.every(cell => cell.textContent !== "");
+}
+
+
+/* ===== Reset ===== */
+function resetGame(){
+    cells.forEach(cell=>cell.textContent="");
+    currentPlayer="X";
+    gameActive=true;
+    statusText.innerText="Player X Turn";
+}
+
+
+/* ===== AI Move (random) ===== */
+function aiMove(){
+
+    let empty = cells.filter(c=>c.textContent==="");
+
+    if(empty.length === 0) return;
+
+    let randomCell = empty[Math.floor(Math.random()*empty.length)];
+
+    randomCell.click();
+}
+
+
+/* ===== Toggle Mode ===== */
+function toggleMode(){
+    vsAI = !vsAI;
+    modeText.innerText = vsAI ? "Mode: Player vs AI" : "Mode: Player vs Player";
+    resetGame();
+}
+
+</script>
+
+</body>
+</html>
